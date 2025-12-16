@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑简历 - {{ resume.personal_info.name }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', '微软雅黑', sans-serif;
+        }
+        .form-section {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+        .section-header {
+            background: #f8f9fa;
+            padding: 0.75rem 1rem;
+            margin: -1.5rem -1.5rem 1rem -1.5rem;
+            border-radius: 8px 8px 0 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .item-container {
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            position: relative;
+        }
+        .remove-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            color: #dc3545;
+            cursor: pointer;
+        }
+        .add-btn {
+            margin-top: 1rem;
+        }
+        .save-status {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1000;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">📄 简历编辑器</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/" target="_blank">
+                    <i class="fas fa-eye"></i> 预览简历
+                </a>
+                <button class="btn btn-info ms-2" onclick="showGitHubConfig()">
+                    <i class="fab fa-github"></i> GitHub设置
+                </button>
+                <button class="btn btn-warning ms-2" onclick="testGitHubPush()">
+                    <i class="fas fa-upload"></i> 测试推送
+                </button>
+                <button class="btn btn-success ms-2" onclick="saveResume()">
+                    <i class="fas fa-save"></i> 保存并推送
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-4">
+        <!-- 保存状态提示 -->
+        <div id="saveStatus" class="alert save-status" role="alert"></div>
+
+        <form id="resumeForm">
+            <!-- 个人信息 -->
+            <div class="form-section">
+                <div class="section-header">
+                    <h4><i class="fas fa-user me-2"></i>个人信息</h4>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">姓名</label>
+                        <input type="text" class="form-control" id="name" value="{{ resume.personal_info.name }}">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">邮箱</label>
+                        <input type="email" class="form-control" id="email" value="{{ resume.personal_info.email }}">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">电话</label>
+                        <input type="tel" class="form-control" id="phone" value="{{ resume.personal_info.phone }}">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">地址</label>
+                        <input type="text" class="form-control" id="location" value="{{ resume.personal_info.location }}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">个人网站</label>
+                        <input type="url" class="form-control" id="website" value="{{ resume.personal_info.website }}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">LinkedIn</label>
+                        <input type="url" class="form-control" id="linkedin" value="{{ resume.personal_info.linkedin }}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">GitHub</label>
+                        <input type="url" class="form-control" id="github" value="{{ resume.personal_info.github }}">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 个人简介 -->
+            <div class="form-section">
+                <div class="section-header">
+                    <h4><i class="fas fa-file-alt me-2"></i>个人简介</h4>
+                </div>
+                <textarea class="form-control" id="summary" rows="3">{{ resume.summary }}</textarea>
+            </div>
+
+            <!-- 工作经验 -->
+            <div class="form-section">
+                <div class="section-header">
+                    <h4><i class="fas fa-briefcase me-2"></i>工作经验</h4>
+                </div>
+                <div id="experienceContainer">
+                    {% for exp in resume.experience %}
+                    <div class="item-container experience-item">
+                        <span class="remove-btn" onclick="removeItem(this, 'experience')">
+                            <i class="fas fa-times"></i>
+                        </span>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">公司名称</label>
+                                <input type="text" class="form-control exp-company" value="{{ exp.company }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">职位</label>
+                                <input type="text" class="form-control exp-position" value="{{ exp.position }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">开始日期</label>
+                                <input type="date" class="form-control exp-start-date" value="{{ exp.start_date }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">结束日期</label>
+                                <input type="text" class="form-control exp-end-date" value="{{ exp.end_date }}">
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label class="form-label">工作描述</label>
+                                <textarea class="form-control exp-description" rows="3">{{ exp.description }}</textarea>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label class="form-label">技术栈 (用逗号分隔)</label>
+                                <input type="text" class="form-control exp-technologies" value="{{ exp.technologies|join(', ') }}">
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <button type="button" class="btn btn-outline-primary add-btn" onclick="addExperience()">
+                    <i class="fas fa-plus"></i> 添加工作经验
+                </button>
+            </div>
+
+            <!-- 教育背景 -->
+            <div class="form-section">
+                <div class="section-header">
+                    <h4><i class="fas fa-graduation-cap me-2"></i>教育背景</h4>
+                </div>
+                <div id="educationContainer">
+                    {% for edu in resume.education %}
+                    <div class="item-container education-item">
+                        <span class="remove-btn" onclick="removeItem(this, 'education')">
+                            <i class="fas fa-times"></i>
+                        </span>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">学校名称</label>
+                                <input type="text" class="form-control edu-school" value="{{ edu.school }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">学位</label>
+                                <input type="text" class="form-control edu-degree" value="{{ edu.degree }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">专业</label>
+                                <input type="text" class="form-control edu-field" value="{{ edu.field }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">开始日期</label>
+                                <input type="date" class="form-control edu-start-date" value="{{ edu.start_date }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">结束日期</label>
+                                <input type="date" class="form-control edu-end-date" value="{{ edu.end_date }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">描述</label>
+                                <input type="text" class="form-control edu-description" value="{{ edu.description }}">
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <button type="button" class="btn btn-outline-primary add-btn" onclick="addEducation()">
+                    <i class="fas fa-plus"></i> 添加教育经历
+                </button>
+            </div>
+
+            <!-- 技能 -->
+            <div class="form-section">
+                <div class="section-header">
+                    <h4><i class="fas fa-tools me-2"></i>技能</h4>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">技术技能 (用逗号分隔)</label>
+                        <input type="text" class="form-control" id="technicalSkills" value="{{ resume.skills.technical|join(', ') }}">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">软技能 (用逗号分隔)</label>
+                        <input type="text" class="form-control" id="softSkills" value="{{ resume.skills.soft|join(', ') }}">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 项目经验 -->
+            <div class="form-section">
+                <div class="section-header">
+                    <h4><i class="fas fa-project-diagram me-2"></i>项目经验</h4>
+                </div>
+                <div id="projectContainer">
+                    {% for project in resume.projects %}
+                    <div class="item-container project-item">
+                        <span class="remove-btn" onclick="removeItem(this, 'project')">
+                            <i class="fas fa-times"></i>
+                        </span>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">项目名称</label>
+                                <input type="text" class="form-control proj-name" value="{{ project.name }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">项目链接</label>
+                                <input type="url" class="form-control proj-url" value="{{ project.url }}">
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label class="form-label">项目描述</label>
+                                <textarea class="form-control proj-description" rows="3">{{ project.description }}</textarea>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">技术栈 (用逗号分隔)</label>
+                                <input type="text" class="form-control proj-technologies" value="{{ project.technologies|join(', ') }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">GitHub链接</label>
+                                <input type="url" class="form-control proj-github" value="{{ project.github }}">
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <button type="button" class="btn btn-outline-primary add-btn" onclick="addProject()">
+                    <i class="fas fa-plus"></i> 添加项目
+                </button>
+            </div>
+
+            <!-- 证书 -->
+            <div class="form-section">
+                <div class="section-header">
+                    <h4><i class="fas fa-certificate me-2"></i>证书</h4>
+                </div>
+                <div id="certificationContainer">
+                    {% for cert in resume.certifications %}
+                    <div class="item-container certification-item">
+                        <span class="remove-btn" onclick="removeItem(this, 'certification')">
+                            <i class="fas fa-times"></i>
+                        </span>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">证书名称</label>
+                                <input type="text" class="form-control cert-name" value="{{ cert.name }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">发证机构</label>
+                                <input type="text" class="form-control cert-issuer" value="{{ cert.issuer }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">获得日期</label>
+                                <input type="date" class="form-control cert-date" value="{{ cert.date }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">证书链接</label>
+                                <input type="url" class="form-control cert-url" value="{{ cert.url }}">
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <button type="button" class="btn btn-outline-primary add-btn" onclick="addCertification()">
+                    <i class="fas fa-plus"></i> 添加证书
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // 保存简历数据
+        async function saveResume() {
+            const resumeData = collectFormData();
+            const statusDiv = document.getElementById('saveStatus');
+
+            try {
+                const response = await fetch('/api/resume', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(resumeData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    statusDiv.className = 'alert alert-success save-status';
+                    statusDiv.textContent = '✅ 简历已保存并同步到Git仓库！';
+                } else {
+                    statusDiv.className = 'alert alert-danger save-status';
+                    statusDiv.textContent = '❌ 保存失败：' + result.message;
+                }
+            } catch (error) {
+                statusDiv.className = 'alert alert-danger save-status';
+                statusDiv.textContent = '❌ 网络错误：' + error.message;
+            }
+
+            statusDiv.style.display = 'block';
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // 收集表单数据
+        function collectFormData() {
+            return {
+                personal_info: {
+                    name: document.getElementById('name').value,
+                    email: document.getElementById('email').value,
+                    phone: document.getElementById('phone').value,
+                    location: document.getElementById('location').value,
+                    website: document.getElementById('website').value,
+                    linkedin: document.getElementById('linkedin').value,
+                    github: document.getElementById('github').value
+                },
+                summary: document.getElementById('summary').value,
+                experience: collectExperienceData(),
+                education: collectEducationData(),
+                skills: {
+                    technical: document.getElementById('technicalSkills').value.split(',').map(s => s.trim()).filter(s => s),
+                    soft: document.getElementById('softSkills').value.split(',').map(s => s.trim()).filter(s => s)
+                },
+                projects: collectProjectData(),
+                certifications: collectCertificationData()
+            };
+        }
+
+        function collectExperienceData() {
+            const items = document.querySelectorAll('.experience-item');
+            return Array.from(items).map(item => ({
+                company: item.querySelector('.exp-company').value,
+                position: item.querySelector('.exp-position').value,
+                start_date: item.querySelector('.exp-start-date').value,
+                end_date: item.querySelector('.exp-end-date').value,
+                description: item.querySelector('.exp-description').value,
+                technologies: item.querySelector('.exp-technologies').value.split(',').map(s => s.trim()).filter(s => s)
+            }));
+        }
+
+        function collectEducationData() {
+            const items = document.querySelectorAll('.education-item');
+            return Array.from(items).map(item => ({
+                school: item.querySelector('.edu-school').value,
+                degree: item.querySelector('.edu-degree').value,
+                field: item.querySelector('.edu-field').value,
+                start_date: item.querySelector('.edu-start-date').value,
+                end_date: item.querySelector('.edu-end-date').value,
+                description: item.querySelector('.edu-description').value
+            }));
+        }
+
+        function collectProjectData() {
+            const items = document.querySelectorAll('.project-item');
+            return Array.from(items).map(item => ({
+                name: item.querySelector('.proj-name').value,
+                description: item.querySelector('.proj-description').value,
+                technologies: item.querySelector('.proj-technologies').value.split(',').map(s => s.trim()).filter(s => s),
+                url: item.querySelector('.proj-url').value,
+                github: item.querySelector('.proj-github').value
+            }));
+        }
+
+        function collectCertificationData() {
+            const items = document.querySelectorAll('.certification-item');
+            return Array.from(items).map(item => ({
+                name: item.querySelector('.cert-name').value,
+                issuer: item.querySelector('.cert-issuer').value,
+                date: item.querySelector('.cert-date').value,
+                url: item.querySelector('.cert-url').value
+            }));
+        }
+
+        // 添加/删除项目功能
+        function addExperience() {
+            const container = document.getElementById('experienceContainer');
+            const newItem = document.createElement('div');
+            newItem.className = 'item-container experience-item';
+            newItem.innerHTML = `
+                <span class="remove-btn" onclick="removeItem(this, 'experience')">
+                    <i class="fas fa-times"></i>
+                </span>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">公司名称</label>
+                        <input type="text" class="form-control exp-company">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">职位</label>
+                        <input type="text" class="form-control exp-position">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">开始日期</label>
+                        <input type="date" class="form-control exp-start-date">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">结束日期</label>
+                        <input type="text" class="form-control exp-end-date" placeholder="至今">
+                    </div>
+                    <div class="col-12 mb-3">
+                        <label class="form-label">工作描述</label>
+                        <textarea class="form-control exp-description" rows="3"></textarea>
+                    </div>
+                    <div class="col-12 mb-3">
+                        <label class="form-label">技术栈 (用逗号分隔)</label>
+                        <input type="text" class="form-control exp-technologies">
+                    </div>
+                </div>
+            `;
+            container.appendChild(newItem);
+        }
+
+        function addEducation() {
+            const container = document.getElementById('educationContainer');
+            const newItem = document.createElement('div');
+            newItem.className = 'item-container education-item';
+            newItem.innerHTML = `
+                <span class="remove-btn" onclick="removeItem(this, 'education')">
+                    <i class="fas fa-times"></i>
+                </span>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">学校名称</label>
+                        <input type="text" class="form-control edu-school">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">学位</label>
+                        <input type="text" class="form-control edu-degree">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">专业</label>
+                        <input type="text" class="form-control edu-field">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">开始日期</label>
+                        <input type="date" class="form-control edu-start-date">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">结束日期</label>
+                        <input type="date" class="form-control edu-end-date">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">描述</label>
+                        <input type="text" class="form-control edu-description">
+                    </div>
+                </div>
+            `;
+            container.appendChild(newItem);
+        }
+
+        function addProject() {
+            const container = document.getElementById('projectContainer');
+            const newItem = document.createElement('div');
+            newItem.className = 'item-container project-item';
+            newItem.innerHTML = `
+                <span class="remove-btn" onclick="removeItem(this, 'project')">
+                    <i class="fas fa-times"></i>
+                </span>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">项目名称</label>
+                        <input type="text" class="form-control proj-name">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">项目链接</label>
+                        <input type="url" class="form-control proj-url">
+                    </div>
+                    <div class="col-12 mb-3">
+                        <label class="form-label">项目描述</label>
+                        <textarea class="form-control proj-description" rows="3"></textarea>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">技术栈 (用逗号分隔)</label>
+                        <input type="text" class="form-control proj-technologies">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">GitHub链接</label>
+                        <input type="url" class="form-control proj-github">
+                    </div>
+                </div>
+            `;
+            container.appendChild(newItem);
+        }
+
+        function addCertification() {
+            const container = document.getElementById('certificationContainer');
+            const newItem = document.createElement('div');
+            newItem.className = 'item-container certification-item';
+            newItem.innerHTML = `
+                <span class="remove-btn" onclick="removeItem(this, 'certification')">
+                    <i class="fas fa-times"></i>
+                </span>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">证书名称</label>
+                        <input type="text" class="form-control cert-name">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">发证机构</label>
+                        <input type="text" class="form-control cert-issuer">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">获得日期</label>
+                        <input type="date" class="form-control cert-date">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">证书链接</label>
+                        <input type="url" class="form-control cert-url">
+                    </div>
+                </div>
+            `;
+            container.appendChild(newItem);
+        }
+
+        function removeItem(element, type) {
+            element.parentElement.remove();
+        }
+
+        // 自动保存功能 (每30秒)
+        setInterval(() => {
+            const hasUnsavedChanges = true; // 可以根据表单变化检测
+            if (hasUnsavedChanges) {
+                saveResume();
+            }
+        }, 30000);
+
+        // GitHub配置相关功能
+        async function showGitHubConfig() {
+            try {
+                const response = await fetch('/api/github/config');
+                const config = await response.json();
+
+                const configHtml = `
+                    <div class="modal fade" id="githubConfigModal" tabindex="-1">
+                        <div class="modal-dialog modal-lg">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title"><i class="fab fa-github"></i> GitHub配置</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <form id="githubConfigForm">
+                                        <div class="mb-3">
+                                            <label class="form-label">GitHub仓库URL</label>
+                                            <input type="url" class="form-control" id="githubRepoUrl" value="${config.github_repo_url}" placeholder="https://github.com/username/repo.git">
+                                            <div class="form-text">例如: https://github.com/erdayi/resume.git</div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">GitHub Token (可选)</label>
+                                            <input type="password" class="form-control" id="githubToken" value="${config.github_token || ''}" placeholder="ghp_xxxxxxxxxxxx">
+                                            <div class="form-text">
+                                                <a href="https://github.com/settings/tokens" target="_blank">获取Personal Access Token</a>
+                                                (需要repo权限)
+                                            </div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">远程仓库名称</label>
+                                            <input type="text" class="form-control" id="gitRemoteName" value="${config.git_remote_name}" placeholder="origin">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">分支名称</label>
+                                            <input type="text" class="form-control" id="gitBranch" value="${config.git_branch}" placeholder="main">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">提交信息模板</label>
+                                            <input type="text" class="form-control" id="commitTemplate" value="${config.commit_message_template}" placeholder="Update resume via web interface - {timestamp}">
+                                            <div class="form-text">使用 {timestamp} 作为时间戳占位符</div>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="autoPush" ${config.auto_push ? 'checked' : ''}>
+                                            <label class="form-check-label">自动推送更改</label>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                                    <button type="button" class="btn btn-primary" onclick="saveGitHubConfig()">保存配置</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                document.body.insertAdjacentHTML('beforeend', configHtml);
+                const modal = new bootstrap.Modal(document.getElementById('githubConfigModal'));
+                modal.show();
+
+                // 移除modal后清理DOM
+                document.getElementById('githubConfigModal').addEventListener('hidden.bs.modal', function() {
+                    this.remove();
+                });
+
+            } catch (error) {
+                alert('加载GitHub配置失败: ' + error.message);
+            }
+        }
+
+        async function saveGitHubConfig() {
+            const config = {
+                github_repo_url: document.getElementById('githubRepoUrl').value,
+                github_token: document.getElementById('githubToken').value,
+                git_remote_name: document.getElementById('gitRemoteName').value,
+                git_branch: document.getElementById('gitBranch').value,
+                commit_message_template: document.getElementById('commitTemplate').value,
+                auto_push: document.getElementById('autoPush').checked
+            };
+
+            try {
+                const response = await fetch('/api/github/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(config)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('GitHub配置保存成功！');
+                    bootstrap.Modal.getInstance(document.getElementById('githubConfigModal')).hide();
+                    // 重新加载全局配置
+                    location.reload();
+                } else {
+                    alert('保存失败: ' + result.message);
+                }
+            } catch (error) {
+                alert('保存配置失败: ' + error.message);
+            }
+        }
+
+        async function testGitHubPush() {
+            if (!confirm('这将创建一个测试提交并推送到GitHub，确认继续？')) {
+                return;
+            }
+
+            const button = event.target;
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 测试中...';
+            button.disabled = true;
+
+            try {
+                const response = await fetch('/api/github/test-push', {
+                    method: 'POST'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('✅ 测试推送成功！\n\n' + result.message);
+                } else {
+                    alert('❌ 测试推送失败：\n\n' + result.message);
+                }
+            } catch (error) {
+                alert('❌ 测试失败：' + error.message);
+            } finally {
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

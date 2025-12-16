@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ resume.personal_info.name }} - 个人简历</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', '微软雅黑', sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+        }
+        .section {
+            margin: 2rem 0;
+        }
+        .skill-tag {
+            display: inline-block;
+            background: #f8f9fa;
+            padding: 0.25rem 0.75rem;
+            margin: 0.25rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+        }
+        .experience-item, .education-item, .project-item {
+            border-left: 4px solid #667eea;
+            padding-left: 1rem;
+            margin: 1rem 0;
+        }
+        .contact-info {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        .edit-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部信息 -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-8">
+                    <h1 class="display-4">{{ resume.personal_info.name }}</h1>
+                    <p class="lead">{{ resume.summary }}</p>
+                </div>
+                <div class="col-md-4">
+                    <div class="contact-info">
+                        {% if resume.personal_info.email %}
+                        <p><i class="fas fa-envelope"></i> {{ resume.personal_info.email }}</p>
+                        {% endif %}
+                        {% if resume.personal_info.phone %}
+                        <p><i class="fas fa-phone"></i> {{ resume.personal_info.phone }}</p>
+                        {% endif %}
+                        {% if resume.personal_info.location %}
+                        <p><i class="fas fa-map-marker-alt"></i> {{ resume.personal_info.location }}</p>
+                        {% endif %}
+                        <div class="mt-2">
+                            {% if resume.personal_info.website %}
+                            <a href="{{ resume.personal_info.website }}" class="btn btn-outline-light btn-sm me-2" target="_blank">
+                                <i class="fas fa-globe"></i>
+                            </a>
+                            {% endif %}
+                            {% if resume.personal_info.linkedin %}
+                            <a href="{{ resume.personal_info.linkedin }}" class="btn btn-outline-light btn-sm me-2" target="_blank">
+                                <i class="fab fa-linkedin"></i>
+                            </a>
+                            {% endif %}
+                            {% if resume.personal_info.github %}
+                            <a href="{{ resume.personal_info.github }}" class="btn btn-outline-light btn-sm" target="_blank">
+                                <i class="fab fa-github"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container my-5">
+        <!-- 工作经验 -->
+        {% if resume.experience %}
+        <section class="section">
+            <h2 class="h3 mb-4"><i class="fas fa-briefcase me-2"></i>工作经验</h2>
+            {% for exp in resume.experience %}
+            <div class="experience-item">
+                <h5 class="mb-1">{{ exp.position }} @ {{ exp.company }}</h5>
+                <p class="text-muted mb-2">{{ exp.start_date }} - {{ exp.end_date }}</p>
+                <p>{{ exp.description }}</p>
+                {% if exp.technologies %}
+                <div>
+                    {% for tech in exp.technologies %}
+                    <span class="skill-tag">{{ tech }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
+
+        <!-- 教育背景 -->
+        {% if resume.education %}
+        <section class="section">
+            <h2 class="h3 mb-4"><i class="fas fa-graduation-cap me-2"></i>教育背景</h2>
+            {% for edu in resume.education %}
+            <div class="education-item">
+                <h5 class="mb-1">{{ edu.degree }} - {{ edu.field }}</h5>
+                <h6 class="text-muted mb-2">{{ edu.school }}</h6>
+                <p class="text-muted mb-2">{{ edu.start_date }} - {{ edu.end_date }}</p>
+                {% if edu.description %}
+                <p>{{ edu.description }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
+
+        <!-- 技能 -->
+        {% if resume.skills %}
+        <section class="section">
+            <h2 class="h3 mb-4"><i class="fas fa-tools me-2"></i>技能</h2>
+            <div class="row">
+                {% if resume.skills.technical %}
+                <div class="col-md-6">
+                    <h5>技术技能</h5>
+                    <div>
+                        {% for skill in resume.skills.technical %}
+                        <span class="skill-tag">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                {% if resume.skills.soft %}
+                <div class="col-md-6">
+                    <h5>软技能</h5>
+                    <div>
+                        {% for skill in resume.skills.soft %}
+                        <span class="skill-tag">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- 项目经验 -->
+        {% if resume.projects %}
+        <section class="section">
+            <h2 class="h3 mb-4"><i class="fas fa-project-diagram me-2"></i>项目经验</h2>
+            <div class="row">
+                {% for project in resume.projects %}
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ project.name }}</h5>
+                            <p class="card-text">{{ project.description }}</p>
+                            {% if project.technologies %}
+                            <div class="mb-3">
+                                {% for tech in project.technologies %}
+                                <span class="skill-tag">{{ tech }}</span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            <div>
+                                {% if project.url %}
+                                <a href="{{ project.url }}" class="btn btn-primary btn-sm me-2" target="_blank">
+                                    <i class="fas fa-external-link-alt"></i> 查看项目
+                                </a>
+                                {% endif %}
+                                {% if project.github %}
+                                <a href="{{ project.github }}" class="btn btn-outline-secondary btn-sm" target="_blank">
+                                    <i class="fab fa-github"></i> GitHub
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- 证书 -->
+        {% if resume.certifications %}
+        <section class="section">
+            <h2 class="h3 mb-4"><i class="fas fa-certificate me-2"></i>证书</h2>
+            <div class="row">
+                {% for cert in resume.certifications %}
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class="card-title">{{ cert.name }}</h6>
+                            <p class="card-text text-muted">{{ cert.issuer }} - {{ cert.date }}</p>
+                            {% if cert.url %}
+                            <a href="{{ cert.url }}" class="btn btn-outline-primary btn-sm" target="_blank">
+                                查看证书
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </div>
+
+    <!-- 编辑按钮 -->
+    <a href="/edit" class="btn btn-primary btn-lg edit-btn">
+        <i class="fas fa-edit"></i> 编辑简历
+    </a>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

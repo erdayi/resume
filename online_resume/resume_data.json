@@ -1,0 +1,74 @@
+{
+  "personal_info": {
+    "name": "张三",
+    "email": "zhangsan@example.com",
+    "phone": "138-0000-0000",
+    "location": "北京, 中国",
+    "website": "https://zhangsan.dev",
+    "linkedin": "https://linkedin.com/in/zhangsan",
+    "github": "https://github.com/zhangsan"
+  },
+  "summary": "一名热爱编程的全栈开发者，拥有5年开发经验，擅长Python、JavaScript等技术栈。",
+  "experience": [
+    {
+      "company": "ABC科技公司",
+      "position": "高级软件工程师",
+      "start_date": "2022-01-01",
+      "end_date": "至今",
+      "description": "负责公司核心产品的开发和维护，领导3人开发团队，优化系统性能提升30%。",
+      "technologies": ["Python", "Django", "React", "PostgreSQL"]
+    },
+    {
+      "company": "XYZ创业公司",
+      "position": "全栈开发者",
+      "start_date": "2020-03-01",
+      "end_date": "2021-12-31",
+      "description": "从0到1搭建公司产品，开发RESTful API和前端界面。",
+      "technologies": ["Node.js", "Express", "Vue.js", "MongoDB"]
+    }
+  ],
+  "education": [
+    {
+      "school": "清华大学",
+      "degree": "本科",
+      "field": "计算机科学",
+      "start_date": "2016-09-01",
+      "end_date": "2020-06-01",
+      "description": "主修计算机科学，GPA 3.8/4.0，获得校级优秀毕业生奖学金。"
+    }
+  ],
+  "skills": {
+    "technical": ["Python", "JavaScript", "TypeScript", "Java", "C++", "SQL", "NoSQL", "Docker", "Kubernetes"],
+    "soft": ["团队领导", "项目管理", "问题解决", "沟通协作", "快速学习"]
+  },
+  "projects": [
+    {
+      "name": "智能推荐系统",
+      "description": "基于机器学习的个性化推荐系统，日活跃用户10万+。",
+      "technologies": ["Python", "TensorFlow", "Redis", "AWS"],
+      "url": "https://recommend.example.com",
+      "github": "https://github.com/zhangsan/recommendation-system"
+    },
+    {
+      "name": "开源CMS系统",
+      "description": "轻量级的内容管理系统，支持多语言和插件扩展。",
+      "technologies": ["PHP", "MySQL", "JavaScript", "Bootstrap"],
+      "url": "https://cms.example.com",
+      "github": "https://github.com/zhangsan/cms"
+    }
+  ],
+  "certifications": [
+    {
+      "name": "AWS Certified Solutions Architect",
+      "issuer": "Amazon Web Services",
+      "date": "2023-05-15",
+      "url": "https://aws.amazon.com/certification/"
+    },
+    {
+      "name": "Google Cloud Professional Developer",
+      "issuer": "Google Cloud",
+      "date": "2023-03-20",
+      "url": "https://cloud.google.com/certification"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "personal_info": {
+    "name": "您的姓名",
+    "email": "your.email@example.com",
+    "phone": "138-0000-0000",
+    "location": "城市, 国家",
+    "website": "",
+    "linkedin": "",
+    "github": ""
+  },
+  "summary": "在这里写一段简短的个人简介...",
+  "experience": [
+    {
+      "company": "公司名称",
+      "position": "职位名称",
+      "start_date": "2020-01-01",
+      "end_date": "至今",
+      "description": "工作职责和成就描述...",
+      "technologies": [
+        "技术栈1",
+        "技术栈2"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "school": "学校名称",
+      "degree": "学位",
+      "field": "专业",
+      "start_date": "2016-09-01",
+      "end_date": "2020-06-01",
+      "description": "相关课程或成就..."
+    }
+  ],
+  "skills": {
+    "technical": [
+      "Python",
+      "JavaScript",
+      "HTML/CSS"
+    ],
+    "soft": [
+      "团队协作",
+      "问题解决",
+      "沟通能力"
+    ]
+  },
+  "projects": [
+    {
+      "name": "项目名称",
+      "description": "项目描述...",
+      "technologies": [
+        "技术栈"
+      ],
+      "url": "项目链接",
+      "github": "GitHub链接"
+    }
+  ],
+  "certifications": [
+    {
+      "name": "证书名称",
+      "issuer": "发证机构",
+      "date": "",
+      "url": ""
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "github_repo_url": "https://github.com/erdayi/resume",
+  "github_token": "",
+  "git_remote_name": "main",
+  "git_branch": "main",
+  "auto_push": true,
+  "commit_message_template": "Update resume via web interface - {timestamp}"
+}
